@@ -131,42 +131,41 @@ weather-data-etl/
 
 Before running the project, install:
 
-* Python 3.12+
-* PostgreSQL
-* Git
-* pgAdmin (Optional)
+* **Python 3.12+** - [Download here](https://www.python.org/downloads/)
+* **PostgreSQL** - [Download here](https://www.postgresql.org/download/)
+* **Git** - [Download here](https://git-scm.com/)
+* **pgAdmin (Optional)** - For database management
 
 ---
 
-# 🔧 Installation Guide
+# 🚀 Quick Start Guide
 
 ## Step 1: Clone Repository
 
 ```bash
-git clone https://github.com/your-username/weather-data-etl.git
-
+git clone https://github.com/RahulNaikMudavath/weather-data-etl.git
 cd weather-data-etl
 ```
 
 ---
 
-## Step 2: Create Virtual Environment
+## Step 2: Create & Activate Virtual Environment
 
 ### Windows
 
 ```bash
 python -m venv venv
-
 venv\Scripts\activate
 ```
 
-### Linux / Mac
+### Linux / macOS
 
 ```bash
 python3 -m venv venv
-
 source venv/bin/activate
 ```
+
+After activation, your terminal prompt will show `(venv)`.
 
 ---
 
@@ -176,20 +175,249 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
+This installs all required packages: pandas, sqlalchemy, streamlit, plotly, folium, etc.
+
+---
+
+## Step 4: Configure OpenWeatherMap API
+
+1. Create a free account at [OpenWeatherMap](https://openweathermap.org/api)
+2. Generate an **API Key**
+3. Create a `.env` file in the project root directory:
+
+```env
+# Database Configuration
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=weather_etl
+DB_USER=postgres
+DB_PASSWORD=your_password
+
+# API Configuration
+API_KEY=your_openweathermap_api_key
+API_BASE_URL=https://api.openweathermap.org/data/2.5
+
+# Logging Configuration
+LOG_LEVEL=INFO
+```
+
+⚠️ **NEVER commit `.env` to git** - It's already in `.gitignore`
+
+---
+
+## Step 5: Setup PostgreSQL Database
+
+### Option A: Using pgAdmin (GUI)
+
+1. Open pgAdmin
+2. Create a new database named `weather_etl`
+3. Run the SQL from `database/schema.sql`
+
+### Option B: Using Command Line
+
+```bash
+# Connect to PostgreSQL
+psql -U postgres
+
+# Create database
+CREATE DATABASE weather_etl;
+
+# Connect to the new database
+\c weather_etl
+
+# Run the schema file
+\i database/schema.sql
+
+# Exit
+\q
+```
+
+---
+
+## Step 6: Update Database Configuration (Optional)
+
+Edit `database/db_connection.py` if your PostgreSQL credentials differ:
+
+```python
+DB_USER = "postgres"
+DB_PASSWORD = "your_password"
+DB_HOST = "localhost"
+DB_PORT = 5432
+DB_NAME = "weather_etl"
+```
+
+---
+
+# ▶️ Running the Project
+
+## Option A: Run ETL Pipeline (Data Collection)
+
+Fetch and process weather data:
+
+```bash
+python main.py
+```
+
+**What happens:**
+- Prompts you to enter a city name (e.g., "Bengaluru", "London", "Tokyo")
+- Fetches real-time weather from OpenWeatherMap API
+- Transforms and validates the data
+- Stores in PostgreSQL database
+- Saves raw JSON snapshots in `data/raw/`
+- Saves processed JSON in `data/processed/`
+- Logs all operations in `logs/etl.log`
+
+**Sample cities to try:**
+```
+Bengaluru, Mumbai, Delhi, Hyderabad, Chennai, 
+London, Tokyo, Singapore, Dubai, Paris, New York, Sydney
+```
+
+---
+
+## Option B: Run Interactive Dashboard
+
+Launch the Streamlit analytics dashboard:
+
+```bash
+streamlit run dashboard/app.py
+```
+
+**Dashboard opens at:** `http://localhost:8501`
+
+**Features available:**
+- 📊 Real-time Weather Dashboard
+- 📈 Historical Analytics & Trends
+- 🌍 Interactive Weather Maps
+- 🔮 5-Day Forecasts
+- 🚨 Weather Alerts
+
+---
+
+## Option C: Run Scheduled ETL (Background Job)
+
+For continuous weather data collection:
+
+```bash
+python scheduler.py
+```
+
+This runs the ETL pipeline at scheduled intervals.
+
+---
+
+## Option D: Run with Docker
+
+Build and run using Docker Compose:
+
+```bash
+docker-compose up --build
+```
+
+This containerizes the entire application with PostgreSQL.
+
+---
+
+# 📂 Project Workflow
+
+```
+1. Clone Repository
+   ↓
+2. Setup Virtual Environment
+   ↓
+3. Install Dependencies (pip install -r requirements.txt)
+   ↓
+4. Configure .env file
+   ↓
+5. Setup PostgreSQL Database
+   ↓
+6. Run: python main.py (collect data)
+   OR
+   streamlit run dashboard/app.py (view analytics)
+```
+
+---
+
+# 🔧 Installation Guide (Detailed)
+
+### For Windows Users
+
+```bash
+# 1. Open PowerShell / Command Prompt
+# 2. Navigate to project folder
+cd D:\aiml related projects\weather-data-etl
+
+# 3. Create virtual environment
+python -m venv venv
+
+# 4. Activate virtual environment
+venv\Scripts\activate
+
+# 5. Install dependencies
+pip install -r requirements.txt
+
+# 6. Configure .env file (use Notepad or VS Code)
+# Create .env file with your credentials
+
+# 7. Run main.py
+python main.py
+
+# 8. Or run dashboard
+streamlit run dashboard/app.py
+```
+
+### For Linux / macOS Users
+
+```bash
+# 1. Open Terminal
+# 2. Navigate to project folder
+cd weather-data-etl
+
+# 3. Create virtual environment
+python3 -m venv venv
+
+# 4. Activate virtual environment
+source venv/bin/activate
+
+# 5. Install dependencies
+pip install -r requirements.txt
+
+# 6. Configure .env file
+nano .env
+# (Add your credentials)
+
+# 7. Run main.py
+python main.py
+
+# 8. Or run dashboard
+streamlit run dashboard/app.py
+```
+
+---
+
+# 📊 Running Dashboard
+
+Once the ETL pipeline has collected some data:
+
+```bash
+streamlit run dashboard/app.py
+```
+
+Access the dashboard at: **http://localhost:8501**
+
 ---
 
 # 🔑 OpenWeatherMap API Setup
 
-Create a free account:
-
-https://openweathermap.org/api
-
-Generate an API key.
-
-Create a `.env` file:
+1. Visit: [https://openweathermap.org/api](https://openweathermap.org/api)
+2. Click "Sign Up"
+3. Create a free account
+4. Navigate to "API Keys" section
+5. Copy your API key
+6. Add to `.env` file:
 
 ```env
-API_KEY=YOUR_OPENWEATHER_API_KEY
+API_KEY=your_api_key_here
 ```
 
 ---
@@ -199,7 +427,7 @@ API_KEY=YOUR_OPENWEATHER_API_KEY
 Create Database:
 
 ```sql
-CREATE DATABASE weather_db;
+CREATE DATABASE weather_etl;
 ```
 
 Create Table:
@@ -227,65 +455,14 @@ CREATE TABLE weather_data (
 
 # ⚙️ Database Configuration
 
-Update:
-
-```
-database/db_connection.py
-```
-
-Example:
+Update `database/db_connection.py`:
 
 ```python
 DB_USER = "postgres"
 DB_PASSWORD = "your_password"
 DB_HOST = "localhost"
-DB_PORT = "5432"
-DB_NAME = "weather_db"
-```
-
----
-
-# ▶️ Running ETL Pipeline
-
-Run:
-
-```bash
-python main.py
-```
-
-Enter any city:
-
-```text
-Bengaluru
-London
-Tokyo
-Dubai
-New York
-```
-
-The system will:
-
-* Fetch weather data
-* Transform records
-* Validate data
-* Store in PostgreSQL
-* Save raw JSON
-* Save processed JSON
-
----
-
-# 📊 Running Dashboard
-
-Run:
-
-```bash
-streamlit run dashboard/app.py
-```
-
-Dashboard opens:
-
-```
-http://localhost:8501
+DB_PORT = 5432
+DB_NAME = "weather_etl"
 ```
 
 ---
